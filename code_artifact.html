@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣預算美食推薦攻略 | 今天預算多少？馬上找好料！</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FDF8F0',
+              200: '#F7ECE0',
+              300: '#EEDCC8',
+            },
+            brand: {
+              light: '#FF9E5E',
+              DEFAULT: '#E86A24',
+              dark: '#C44F12',
+              soft: '#FFF0E6',
+            },
+            espresso: {
+              light: '#6D4C41',
+              DEFAULT: '#3E2723',
+              dark: '#261613',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDF8F0;
+      color: #3E2723;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7ECE0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D7B89C;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E86A24;
+    }
+    /* Card hover transition */
+    .food-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .food-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(62, 39, 35, 0.14);
+    }
+    /* Slot machine pulse */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Toast slide up */
+    @keyframes slideUp {
+      from { transform: translate(-50%, 24px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-show {
+      animation: slideUp 0.28s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-brand/20 selection:text-espresso-dark">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-300 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-amber-500 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+          🍜
+        </div>
+        <div class="truncate">
+          <h1 class="text-lg sm:text-xl font-black text-espresso-dark tracking-tight leading-none truncate">
+            台灣預算美食推薦攻略
+          </h1>
+          <p class="text-[11px] sm:text-xs text-espresso-light font-medium mt-0.5 truncate">
+            全台 22 縣市・依預算與口味精準找好料
+          </p>
+        </div>
+      </div>
+
+      <!-- 導覽操作按鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openRandomHeaderBtn" type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand to-amber-500 hover:from-brand-dark hover:to-amber-600 text-white text-sm font-bold shadow-sm transition active:scale-95">
+          <span>🎲</span> 幫我決定
+        </button>
+        <button id="openDrawerBtn" type="button"
+          class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-espresso-dark text-sm font-bold transition active:scale-95 border border-cream-300">
+          <span>❤️</span>
+          <span class="hidden sm:inline">口袋名單</span>
+          <span id="favoriteCountBadge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-brand text-white text-xs font-extrabold">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero 歡迎區 -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-espresso-dark via-espresso to-[#5D3728] text-cream-50">
+    <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden">
+      <div class="absolute -top-6 -left-6 text-8xl">🥟</div>
+      <div class="absolute top-10 right-10 text-7xl">🧋</div>
+      <div class="absolute bottom-2 left-1/3 text-7xl">🍲</div>
+      <div class="absolute -bottom-8 right-1/4 text-8xl">🍱</div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-amber-200 text-xs font-bold mb-3 border border-white/15">
+          ✨ AI 美食助理・選擇障礙救星
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+          今天口袋有多少預算？<br class="hidden sm:block" />
+          馬上找出<span class="text-amber-300">最對味的台灣美食</span>！
+        </h2>
+        <p class="mt-2.5 text-sm sm:text-base text-cream-200/90 leading-relaxed">
+          支援全台灣 22 縣市、雙重預算設定（快捷區間＋自訂金額）、時段料理場景篩選，還能一鍵隨機抽籤與匯出專屬口袋攻略。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 w-full md:w-auto">
+        <button id="heroRandomBtn" type="button"
+          class="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-brand to-amber-500 hover:from-brand-dark hover:to-amber-600 text-white font-black text-base shadow-lg shadow-brand/30 transition active:scale-95">
+          <span class="text-xl">🎲</span> 幫我決定（隨機抽一家）
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 篩選條件面板 -->
+    <section class="bg-cream-50 rounded-3xl border border-cream-300 shadow-sm p-4 sm:p-6 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-cream-200">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔎</span>
+          <h3 class="text-lg font-black text-espresso-dark">設定你的美食條件</h3>
+        </div>
+        <button id="resetFiltersBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-espresso text-xs sm:text-sm font-bold transition active:scale-95">
+          <span>🔄</span> 重新篩選
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- 第一列：地區 + 自訂預算 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- 地區選擇 -->
+          <div class="md:col-span-5">
+            <label for="citySelect" class="block text-sm font-bold text-espresso mb-1.5">
+              📍 縣市地區（全台 22 縣市）
+            </label>
+            <select id="citySelect"
+              class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-cream-300 focus:border-brand focus:outline-none text-espresso-dark font-medium transition">
+              <!-- JS 動態填入 -->
+            </select>
+          </div>
+
+          <!-- 自訂確切金額 -->
+          <div class="md:col-span-7">
+            <label for="maxBudgetInput" class="block text-sm font-bold text-espresso mb-1.5">
+              💰 每人最高預算（可自行輸入確切金額，NT$）
+            </label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-brand font-black text-sm">NT$</span>
+              <input id="maxBudgetInput" type="number" min="50" max="10000" step="10"
+                placeholder="例如：輸入 250，找出人均 ≤ 250 元的美食"
+                class="w-full pl-12 pr-20 py-2.5 rounded-xl bg-white border-2 border-cream-300 focus:border-brand focus:outline-none text-espresso-dark font-semibold placeholder:text-espresso-light/50 placeholder:font-normal transition" />
+              <button id="clearBudgetInputBtn" type="button"
+                class="hidden absolute right-2.5 px-2.5 py-1 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-bold text-espresso transition">
+                清除
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 快捷預算區間按鈕 -->
+        <div>
+          <span class="block text-sm font-bold text-espresso mb-2">
+            🏷️ 快捷預算區間
+          </span>
+          <div id="budgetRangeGroup" class="flex flex-wrap gap-2">
+            <!-- JS 動態產生按鈕 -->
+          </div>
+        </div>
+
+        <!-- 進階多維度篩選 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+          <!-- 用餐時段 -->
+          <div>
+            <span class="block text-sm font-bold text-espresso mb-2">
+              🕒 用餐時段（可多選）
+            </span>
+            <div id="mealTimeGroup" class="flex flex-wrap gap-2">
+              <!-- JS 動態產生 -->
+            </div>
+          </div>
+
+          <!-- 料理類型 -->
+          <div>
+            <span class="block text-sm font-bold text-espresso mb-2">
+              🍽️ 料理類型
+            </span>
+            <div id="cuisineGroup" class="flex flex-wrap gap-2">
+              <!-- JS 動態產生 -->
+            </div>
+          </div>
+
+          <!-- 用餐場景 / 人數 -->
+          <div>
+            <span class="block text-sm font-bold text-espresso mb-2">
+              👥 用餐場景／人數
+            </span>
+            <div id="sceneGroup" class="flex flex-wrap gap-2">
+              <!-- JS 動態產生 -->
+            </div>
+          </div>
+
+          <!-- 飲食禁忌 / 需求 -->
+          <div>
+            <span class="block text-sm font-bold text-espresso mb-2">
+              🥗 飲食禁忌／友善需求（可複選）
+            </span>
+            <div id="dietaryGroup" class="flex flex-wrap gap-2">
+              <!-- JS 動態產生 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果工具列 -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <p id="resultSummaryText" class="text-base sm:text-lg font-black text-espresso-dark">
+          共找到 <span class="text-brand text-xl">0</span> 間符合條件的美食
+        </p>
+        <span id="fallbackNoticeBadge"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300">
+          💡 無完全符合項目，已顯示鄰近條件推薦
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="copyFilteredBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-brand-soft text-espresso-dark border-2 border-cream-300 hover:border-brand text-sm font-bold transition active:scale-95">
+          <span>📋</span> 一鍵複製推薦清單
+        </button>
+        <button id="toolbarRandomBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-bold shadow-sm transition active:scale-95">
+          <span>🎲</span> 隨機抽一家
+        </button>
+      </div>
+    </section>
+
+    <!-- 美食卡片網格 -->
+    <section id="foodGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+      <!-- JS 動態渲染美食卡片 -->
+    </section>
+
+  </main>
+
+  <!-- 頁尾說明 -->
+  <footer class="mt-12 bg-cream-200/70 border-t border-cream-300 py-8 px-4">
+    <div class="max-w-7xl mx-auto text-center space-y-2">
+      <p class="text-sm font-bold text-espresso">
+        🍜 台灣預算美食推薦攻略｜全繁體中文互動式美食查詢平台
+      </p>
+      <p class="text-xs text-espresso-light leading-relaxed max-w-2xl mx-auto">
+        ※ 提醒：本網頁資料為內建示範攻略（共收錄全台 22 縣市代表性美食），實際營業時間、菜單內容與價格請以各店家現場公告為準。<br />
+        ※ 隱私說明：您的「口袋名單／收藏」僅儲存在您的瀏覽器本地端（localStorage），不會上傳至任何伺服器。
+      </p>
+    </div>
+  </footer>
+
+  <!-- 側邊欄：口袋名單 / 收藏夾 -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-espresso-dark/50 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="favoritesDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream-50 shadow-2xl border-l border-cream-300 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <div class="p-5 border-b border-cream-200 flex items-center justify-between bg-cream-100">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">❤️</span>
+        <div>
+          <h3 class="text-lg font-black text-espresso-dark leading-none">我的口袋名單</h3>
+          <p class="text-xs text-espresso-light mt-1">已收藏 <span id="drawerFavCount" class="font-bold text-brand">0</span> 間美食（僅存於本機）</p>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" type="button"
+        class="w-9 h-9 rounded-xl bg-cream-200 hover:bg-cream-300 text-espresso-dark flex items-center justify-center font-black transition">
+        ✕
+      </button>
+    </div>
+
+    <!-- 口袋名單內容 -->
+    <div id="favoritesList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- JS 動態填入 -->
+    </div>
+
+    <!-- 側邊欄底部操作 -->
+    <div class="p-4 border-t border-cream-200 bg-cream-100 flex items-center gap-2">
+      <button id="copyFavoritesBtn" type="button"
+        class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition active:scale-95">
+        <span>📋</span> 複製口袋名單
+      </button>
+      <button id="clearFavoritesBtn" type="button"
+        class="px-4 py-3 rounded-xl bg-cream-200 hover:bg-red-100 hover:text-red-700 text-espresso font-bold text-sm transition active:scale-95">
+        清空
+      </button>
+    </div>
+  </aside>
+
+  <!-- 彈窗：幫我決定／隨機抽一家 -->
+  <div id="randomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso-dark/60 backdrop-blur-sm">
+    <div class="relative w-full max-w-lg bg-cream-50 rounded-3xl border-2 border-cream-300 shadow-2xl overflow-hidden animate-pop-in">
+      <!-- 頂部飾條 -->
+      <div class="bg-gradient-to-r from-brand to-amber-500 px-6 py-4 flex items-center justify-between text-white">
+        <h3 id="randomModalTitle" class="text-lg font-black flex items-center gap-2">
+          <span>🎲</span> 命定美食抽選中...
+        </h3>
+        <button id="closeRandomModalBtn" type="button"
+          class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- 動態抽選顯示區 -->
+      <div id="randomModalBody" class="p-6">
+        <!-- JS 動態更新 -->
+      </div>
+
+      <!-- 底部按鈕 -->
+      <div id="randomModalFooter" class="px-6 py-4 bg-cream-100 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2">
+        <!-- JS 動態更新 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-5 py-3 rounded-2xl bg-espresso-dark text-cream-50 text-sm font-bold shadow-xl border border-white/10">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">已複製到剪貼簿！</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 台灣 22 縣市與篩選選項定義
+    // =========================================================================
+    const TAIWAN_CITIES = [
+      "不限地區（全台）",
+      "台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣",
+      "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣",
+      "台南市", "高雄市", "屏東縣",
+      "宜蘭縣", "花蓮縣", "台東縣",
+      "澎湖縣", "金門縣", "連江縣"
+    ];
+
+    const BUDGET_RANGES = [
+      { id: "all", label: "全部預算", min: 0, max: Infinity },
+      { id: "under100", label: "$100以下（銅板美食）", min: 0, max: 100 },
+      { id: "100to300", label: "$100–300（平價小吃/簡餐）", min: 100, max: 300 },
+      { id: "300to600", label: "$300–600（聚餐/特色餐廳）", min: 300, max: 600 },
+      { id: "over600", label: "$600以上（大餐/質感享受）", min: 600, max: Infinity },
+    ];
+
+    const MEAL_TIMES = ["早餐", "午餐", "下午茶", "晚餐", "宵夜"];
+    const CUISINES = ["不限", "台式", "日式", "韓式", "美式", "火鍋", "甜點飲料", "異國料理"];
+    const SCENES = ["不限", "一個人吃", "朋友聚餐", "情侶約會", "家庭聚會"];
+    const DIETARY_OPTIONS = [
+      { key: "vegetarian", label: "素食友善", icon: "🥬" },
+      { key: "noBeef", label: "不吃牛可選", icon: "🐮🚫" },
+      { key: "noPork", label: "無豬肉選項", icon: "🐷🚫" },
+    ];
+
+    // =========================================================================
+    // 2. 全台灣 22 縣市代表性美食資料庫（共 48 筆）
+    // =========================================================================
+    const FOOD_DATABASE = [
+      // --- 台北市 ---
+      {
+        id: "tpe-1",
+        name: "阜杭豆漿",
+        city: "台北市",
+        district: "中正區",
+        avgCost: 90,
+        cuisine: "台式",
+        mealTimes: ["早餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["厚餅夾蛋", "鹹豆漿", "焦糖甜餅"],
+        address: "台北市中正區忠孝東路一段108號2樓（捷運善導寺站5號出口）",
+        hours: "05:30–12:30（週一公休）",
+        review: "台北最具代表性的排隊早餐，炭烤厚餅外酥內軟帶著淡淡蔥香，配一碗溫熱鹹豆漿超滿足。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥖"
+      },
+      {
+        id: "tpe-2",
+        name: "鼎泰豐（信義店）",
+        city: "台北市",
+        district: "大安區",
+        avgCost: 650,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["家庭聚會", "情侶約會", "朋友聚餐"],
+        dishes: ["黃金18摺小籠包", "排骨蛋炒飯", "酸辣湯"],
+        address: "台北市大安區信義路二段194號（捷運東門站5號出口）",
+        hours: "11:00–20:30",
+        review: "服務細緻、品質零失誤的台灣之光，粒粒分明的排骨蛋炒飯與皮薄多汁小籠包是必點雙絕。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥟"
+      },
+      {
+        id: "tpe-3",
+        name: "麵屋一燈",
+        city: "台北市",
+        district: "中山區",
+        avgCost: 340,
+        cuisine: "日式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐", "情侶約會"],
+        dishes: ["濃厚魚介沾麵", "干貝雞湯拉麵", "炙燒叉燒飯"],
+        address: "台北市中山區南京東路一段29號（捷運中山站3號出口）",
+        hours: "11:00–21:00",
+        review: "來自東京的排隊沾麵名店，濃郁魚介雞白湯緊緊巴附粗麵，搭配舒肥雞叉燒層次超豐富。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍜"
+      },
+      {
+        id: "tpe-4",
+        name: "詹記麻辣火鍋（敦南店）",
+        city: "台北市",
+        district: "大安區",
+        avgCost: 750,
+        cuisine: "火鍋",
+        mealTimes: ["晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "情侶約會"],
+        dishes: ["招牌滑嫩鴨血", "老油條", "美國翼板牛"],
+        address: "台北市大安區和平東路三段60號（捷運六張犁站步行5分）",
+        hours: "12:00–01:00",
+        review: "復古台式裝潢超有氛圍，號稱「被火鍋耽誤的鴨血店」，滷得入味像果凍般滑嫩。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍲"
+      },
+      {
+        id: "tpe-5",
+        name: "陳三鼎黑糖粉圓專賣（懷舊系代表：公館青蛙撞奶）",
+        city: "台北市",
+        district: "中正區",
+        avgCost: 55,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["黑糖珍珠鮮奶", "仙草撞奶", "愛玉檸檬"],
+        address: "台北市中正區羅斯福路三段316巷（捷運公館站4號出口）",
+        hours: "11:30–21:30",
+        review: "銅板價就能喝到的溫熱手炒黑糖粉圓，搭配冰涼鮮奶，香濃不膩是逛公館必備手搖。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🧋"
+      },
+      {
+        id: "tpe-6",
+        name: "漢來海港或饗饗等級：和牛涮（台北忠孝東店）",
+        city: "台北市",
+        district: "大安區",
+        avgCost: 798,
+        cuisine: "火鍋",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["朋友聚餐", "家庭聚會", "情侶約會"],
+        dishes: ["極上和牛涮煮", "炙燒和牛壽司", "焦糖厚奶茶霜淇淋"],
+        address: "台北市大安區忠孝東路四段128號2樓（捷運忠孝敦化站）",
+        hours: "11:30–23:30",
+        review: "肉食控天堂！澳洲與日本和牛吃到飽，現場炙燒的和牛握壽司更是讓人忍不住連吃五貫。",
+        dietary: { vegetarian: false, noBeef: false, noPork: true },
+        emoji: "🥩"
+      },
+
+      // --- 新北市 ---
+      {
+        id: "ntp-1",
+        name: "油庫口蚵仔麵線",
+        city: "新北市",
+        district: "板橋區",
+        avgCost: 95,
+        cuisine: "台式",
+        mealTimes: ["午餐", "下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["綜合大腸蚵仔麵線", "炭烤香腸", "蒜泥辣椒麵線"],
+        address: "新北市板橋區文化路一段188巷44號（捷運新埔站2號出口）",
+        hours: "09:30–19:00",
+        review: "板橋超人氣老店，標準吃法是一碗熱呼呼的綜合麵線配一支現烤爆汁香腸，台式下午茶絕配。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥣"
+      },
+      {
+        id: "ntp-2",
+        name: "阿給文化店",
+        city: "新北市",
+        district: "淡水區",
+        avgCost: 85,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "下午茶"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["淡水阿給（小辣）", "手工魚丸湯", "綜合包"],
+        address: "新北市淡水區真理街6之4號（捷運淡水站轉公車）",
+        hours: "06:30–18:00",
+        review: "油豆腐裡塞滿冬粉再封上魚漿，淋上微甜微辣的獨門醬汁，是淡水老街最經典的庶民滋味。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍢"
+      },
+      {
+        id: "ntp-3",
+        name: "石碇一粒粽",
+        city: "新北市",
+        district: "石碇區",
+        avgCost: 110,
+        cuisine: "台式",
+        mealTimes: ["午餐", "下午茶"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["桂花粽", "南部傳統肉粽", "魚丸湯"],
+        address: "新北市石碇區石碇東街109之1號",
+        hours: "09:00–18:00",
+        review: "帶著淡雅桂花香氣的特色肉粽，米粒Q彈不黏膩，到石碇老街散步必買一顆品嚐。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍙"
+      },
+      {
+        id: "ntp-4",
+        name: "朝鮮味韓國料理（板橋店）",
+        city: "新北市",
+        district: "板橋區",
+        avgCost: 260,
+        cuisine: "韓式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["朋友聚餐", "家庭聚會", "一個人吃"],
+        dishes: ["石鍋拌飯", "海鮮煎餅", "銅盤烤肉"],
+        address: "新北市板橋區中山路二段118號（近捷運板新站）",
+        hours: "11:00–21:30",
+        review: "超高CP值的平價韓式料理，最吸引人的是數十種韓式小菜免費無限續盤，吃得超澎湃！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥘"
+      },
+      {
+        id: "ntp-5",
+        name: "G+9鮮釀餐廳（板橋國光店）",
+        city: "新北市",
+        district: "板橋區",
+        avgCost: 480,
+        cuisine: "美式",
+        mealTimes: ["晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "情侶約會"],
+        dishes: ["微醺脆皮炸雞", "手工牛肉堡", "無酒精氣泡特調"],
+        address: "新北市板橋區國光路232號（捷運板橋站步行8分）",
+        hours: "12:00–23:00",
+        review: "板橋聚餐小酌好去處，酥脆多汁的美式炸雞搭配精釀飲品，氣氛熱鬧放鬆。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍔"
+      },
+
+      // --- 基隆市 ---
+      {
+        id: "kee-1",
+        name: "廟口天一香肉羹順",
+        city: "基隆市",
+        district: "仁愛區",
+        avgCost: 85,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["滷肉飯", "肉羹湯", "油豆腐"],
+        address: "基隆市仁愛區仁三路27-1號（基隆廟口夜市31號攤）",
+        hours: "10:00–00:30",
+        review: "號稱基隆最強滷肉飯，肥瘦適中帶膠質的肉燥拌勻熱飯，再配一碗清甜赤肉羹，銅板價大滿足。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍚"
+      },
+      {
+        id: "kee-2",
+        name: "連珍糕餅店",
+        city: "基隆市",
+        district: "仁愛區",
+        avgCost: 90,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["芋泥球", "雪杯", "芋泥雙層蛋糕"],
+        address: "基隆市仁愛區愛二路42號（基隆廟口附近）",
+        hours: "08:00–21:00",
+        review: "基隆百年伴手禮老店，綿密香濃的招牌芋泥球幾乎吃得到芋頭顆粒，甜度剛剛好！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🧁"
+      },
+
+      // --- 桃園市 ---
+      {
+        id: "tao-1",
+        name: "阿美米干（龍岡忠貞店）",
+        city: "桃園市",
+        district: "平鎮區",
+        avgCost: 140,
+        cuisine: "異國料理",
+        mealTimes: ["早餐", "午餐", "晚餐"],
+        scenes: ["一個人吃", "家庭聚會", "朋友聚餐"],
+        dishes: ["招牌綜合米干", "大薄片", "豌豆粉"],
+        address: "桃園市平鎮區中山路142號（忠貞市場附近）",
+        hours: "06:00–21:00",
+        review: "道地滇緬風味，手工米干滑嫩Q彈，湯頭溫潤鮮美，加上涼拌酸辣豌豆粉非常開胃。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍜"
+      },
+      {
+        id: "tao-2",
+        name: "大溪老阿伯現滷豆干",
+        city: "桃園市",
+        district: "大溪區",
+        avgCost: 95,
+        cuisine: "台式",
+        mealTimes: ["午餐", "下午茶"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["招牌綜合滷味", "黃金蛋", "百頁豆腐"],
+        address: "桃園市大溪區中正路37號（大溪老街內）",
+        hours: "09:00–18:00",
+        review: "傳承數十年的老字號現滷豆干，熱騰騰拌上大量蔥花與獨門辣油，涮嘴到停不下來。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍢"
+      },
+
+      // --- 新竹市 ---
+      {
+        id: "hsz-1",
+        name: "鴨香飯（廟口本店）",
+        city: "新竹市",
+        district: "北區",
+        avgCost: 130,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["招牌鴨香飯加半熟蛋", "炒鴨血", "鴨肉丸湯"],
+        address: "新竹市北區中山路142號（新竹城隍廟旁）",
+        hours: "11:00–21:00",
+        review: "煙燻鴨肉絲鋪滿白飯，淋上鹹香鴨油與黑胡椒，戳破半熟荷包蛋拌著吃簡直人間美味！",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🦆"
+      },
+      {
+        id: "hsz-2",
+        name: "一百種味道（三民店）",
+        city: "新竹市",
+        district: "東區",
+        avgCost: 260,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶"],
+        scenes: ["情侶約會", "朋友聚餐", "一個人吃"],
+        dishes: ["綠葡萄乳酪塔", "綜合水果塔", "焦糖蘋果塔"],
+        address: "新竹市東區三民路35號（近巨城購物中心）",
+        hours: "12:00–18:30",
+        review: "新竹最具人氣的手工水果塔名店，塔皮酥香、鮮果飽滿不甜膩，裝潢文青超好拍照。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍰"
+      },
+
+      // --- 新竹縣 ---
+      {
+        id: "hsq-1",
+        name: "北埔老街一口菜包",
+        city: "新竹縣",
+        district: "北埔鄉",
+        avgCost: 60,
+        cuisine: "台式",
+        mealTimes: ["早餐", "下午茶"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["客家菜包", "艾草粿", "擂茶冰沙"],
+        address: "新竹縣北埔鄉廟前街33號",
+        hours: "08:30–18:00",
+        review: "皮Q內餡飽滿的客家傳統米食，炒得香氣四溢的蘿蔔絲與黑胡椒味讓人一顆接一顆。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥟"
+      },
+      {
+        id: "hsq-2",
+        name: "春上布丁蛋糕（竹北文興店）",
+        city: "新竹縣",
+        district: "竹北市",
+        avgCost: 130,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶"],
+        scenes: ["家庭聚會", "一個人吃"],
+        dishes: ["經典原味古早味蛋糕", "濃郁巧克力", "黑糖麻糬口味"],
+        address: "新竹縣竹北市文興路一段338號",
+        hours: "09:00–19:30",
+        review: "綿密如雲朵般的古早味蛋糕，蓬鬆濕潤不乾口，是新竹在地人超愛的下午茶點心。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍰"
+      },
+
+      // --- 苗栗縣 ---
+      {
+        id: "mia-1",
+        name: "江技舊記餛飩店",
+        city: "苗栗縣",
+        district: "苗栗市",
+        avgCost: 110,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "晚餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["綜合肉圓餛飩湯", "乾拌水晶餃", "熱狗（炸魚漿）"],
+        address: "苗栗縣苗栗市天雲街1巷8號",
+        hours: "10:00–20:00",
+        review: "苗栗在地飄香數十年，招牌肉圓皮厚Q彈加上獨門韭菜醬，搭配大顆飽滿餛飩超道地。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥟"
+      },
+      {
+        id: "mia-2",
+        name: "天空之城・天堂古堡餐廳",
+        city: "苗栗縣",
+        district: "大湖鄉",
+        avgCost: 680,
+        cuisine: "異國料理",
+        mealTimes: ["午餐", "下午茶", "晚餐"],
+        scenes: ["情侶約會", "家庭聚會"],
+        dishes: ["爐烤普羅旺斯春雞", "松露野菇燉飯", "水果茶"],
+        address: "苗栗縣大湖鄉新開村十份33號",
+        hours: "10:00–19:00",
+        review: "藏身山林中的浪漫古堡景觀餐廳，一邊享用精緻西餐一邊遠眺鯉魚潭湖光山色。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🏰"
+      },
+
+      // --- 台中市 ---
+      {
+        id: "txg-1",
+        name: "輕井澤鍋物（公益店）",
+        city: "台中市",
+        district: "西區",
+        avgCost: 390,
+        cuisine: "火鍋",
+        mealTimes: ["午餐", "晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "家庭聚會", "情侶約會"],
+        dishes: ["和風燒鍋（梅花豬）", "麻辣鴨血", "烏龍麵與古早味紅茶"],
+        address: "台中市西區公益路276號",
+        hours: "11:00–02:00",
+        review: "氣派禅風水池建築配上親民價格，是台中最具指標性的鍋物名店，營業到凌晨宵夜也吃得到！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍲"
+      },
+      {
+        id: "txg-2",
+        name: "屋馬燒肉（中港店）",
+        city: "台中市",
+        district: "西屯區",
+        avgCost: 1100,
+        cuisine: "日式",
+        mealTimes: ["午餐", "晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "情侶約會", "家庭聚會"],
+        dishes: ["三層英式下午茶肉盤", "無限續飲香濃雞湯", "海鮮粥"],
+        address: "台中市西屯區台灣大道三段300號",
+        hours: "11:00–00:00",
+        review: "來台中必吃燒肉霸主！超好喝的保溫壺雞湯、貼心代烤與澎湃雙人套餐，生日慶生首選。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🔥"
+      },
+      {
+        id: "txg-3",
+        name: "第二市場・山河魯肉飯",
+        city: "台中市",
+        district: "中區",
+        avgCost: 90,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["魯肉飯（控肉）", "麻意湯（季節限定）", "荷包蛋"],
+        address: "台中市中區三民路二段87號（第二市場內）",
+        hours: "05:30–15:00",
+        review: "肥而不膩、入口即化的古早味控肉飯，搭配台中特有的清涼退火「麻意湯」，在地感十足。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍚"
+      },
+      {
+        id: "txg-4",
+        name: "宮原眼科冰淇淋",
+        city: "台中市",
+        district: "中區",
+        avgCost: 220,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶"],
+        scenes: ["情侶約會", "朋友聚餐", "家庭聚會"],
+        dishes: ["雙球巧克力＋茶類冰淇淋", "乳酪蛋糕配料", "土鳳梨酥"],
+        address: "台中市中區中山路20號（台中火車站步行5分）",
+        hours: "10:00–21:00",
+        review: "華麗復古如霍格華茲般的空間，數十種台灣茶與濃度巧克力冰淇淋，還能免費加超豐富灑料。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍨"
+      },
+
+      // --- 彰化縣 ---
+      {
+        id: "cha-1",
+        name: "阿璋肉圓",
+        city: "彰化縣",
+        district: "彰化市",
+        avgCost: 85,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["彰化炸肉圓", "龍骨髓湯", "苦瓜排骨湯"],
+        address: "彰化縣彰化市長安街144號（彰化火車站步行5分）",
+        hours: "09:30–22:00",
+        review: "電影取景地名店，外皮彈牙帶有微微脆感，內餡包著香菇、竹筍與大塊溫體豬肉，香菜免費加。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥟"
+      },
+      {
+        id: "cha-2",
+        name: "鹿港老街・王罔麵線糊",
+        city: "彰化縣",
+        district: "鹿港鎮",
+        avgCost: 50,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "下午茶"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["古早味麵線糊", "加醋加辣風味"],
+        address: "彰化縣鹿港鎮民族路268號",
+        hours: "06:00–18:30",
+        review: "一碗只要銅板價的手工麵線糊，肉羹滑嫩、柴魚湯頭濃郁，淋點黑醋與辣醬超順口。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥣"
+      },
+
+      // --- 南投縣 ---
+      {
+        id: "ntc-1",
+        name: "埔里李仔哥爌肉飯",
+        city: "南投縣",
+        district: "埔里鎮",
+        avgCost: 95,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["招牌爌肉飯", "排骨飯", "味噌湯"],
+        address: "南投縣埔里鎮信義路326號",
+        hours: "06:00–15:00",
+        review: "埔里在地人的活力早餐，醬香十足的厚切爌肉配上酸菜，簡單卻讓人回味無窮。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍱"
+      },
+      {
+        id: "ntc-2",
+        name: "Feeling18（18度C巧克力工房）",
+        city: "南投縣",
+        district: "埔里鎮",
+        avgCost: 190,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶"],
+        scenes: ["情侶約會", "家庭聚會", "朋友聚餐"],
+        dishes: ["生巧克力", "義式手工冰淇淋", "生吐司"],
+        address: "南投縣埔里鎮慈恩街20號",
+        hours: "10:00–18:00",
+        review: "去日月潭必停靠的甜點朝聖地，入口即化的生巧克力與濃郁抹茶冰淇淋超受歡迎。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍫"
+      },
+
+      // --- 雲林縣 ---
+      {
+        id: "yun-1",
+        name: "北港阿豐油飯麵線糊",
+        city: "雲林縣",
+        district: "北港鎮",
+        avgCost: 75,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["白麵線糊加蛋", "古早味油飯", "滷蛋白"],
+        address: "雲林縣北港鎮中山路198號之1（北港朝天宮旁）",
+        hours: "06:00–12:30",
+        review: "北港特有的「白麵線糊」打入生蛋黃拌勻，再淋上香濃滷汁，配上粒粒分明的油飯超搭。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥣"
+      },
+      {
+        id: "yun-2",
+        name: "斗六阿國獅魷魚羹",
+        city: "雲林縣",
+        district: "斗六市",
+        avgCost: 90,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["魷魚嘴羹", "招牌魷魚盤", "滷肉飯"],
+        address: "雲林縣斗六市大同路112號",
+        hours: "09:00–19:30",
+        review: "全台少見的「魷魚嘴羹」，脆口有嚼勁且鮮味十足，是來斗六必吃的在地代表小吃。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🦑"
+      },
+
+      // --- 嘉義市 ---
+      {
+        id: "cyi-1",
+        name: "林聰明沙鍋魚頭（中正店）",
+        city: "嘉義市",
+        district: "東區",
+        avgCost: 260,
+        cuisine: "火鍋",
+        mealTimes: ["午餐", "晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "家庭聚會", "一個人吃"],
+        dishes: ["沙鍋菜加魚肉", "火雞肉飯", "三色蛋"],
+        address: "嘉義市東區中正路361號（文化路夜市旁）",
+        hours: "12:00–21:00",
+        review: "登上國際紀錄片的嘉義傳奇！濃郁沙茶大骨高湯燉煮大白菜與酥脆炸魚頭，越吃越涮嘴。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍲"
+      },
+      {
+        id: "cyi-2",
+        name: "噴水雞肉飯（圓環創始店）",
+        city: "嘉義市",
+        district: "西區",
+        avgCost: 110,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "晚餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["火雞肉絲飯", "紅糟肉", "味噌豆腐湯"],
+        address: "嘉義市西區中山路325號（噴水圓環旁）",
+        hours: "10:00–21:30",
+        review: "來嘉義必朝聖的經典火雞肉飯，嫩滑雞肉淋上特製雞油與油蔥酥，香氣撲鼻。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍗"
+      },
+
+      // --- 嘉義縣 ---
+      {
+        id: "cyq-1",
+        name: "奮起湖大飯店・鐵路便當",
+        city: "嘉義縣",
+        district: "竹崎鄉",
+        avgCost: 160,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["一個人吃", "家庭聚會", "朋友聚餐"],
+        dishes: ["雙主菜軟燒肉戰斧排骨便當", "手洗愛玉", "山葵豆腐"],
+        address: "嘉義縣竹崎鄉中和村奮起湖178之1號",
+        hours: "09:00–19:00",
+        review: "上阿里山必吃的懷舊鐵路便當，古早味滷排骨與控肉雙拼，吃完還可以逛老街買甜甜圈。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍱"
+      },
+
+      // --- 台南市 ---
+      {
+        id: "tnn-1",
+        name: "文章牛肉湯（安平總店）",
+        city: "台南市",
+        district: "安平區",
+        avgCost: 220,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "晚餐", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["招牌溫體牛肉湯", "牛肉燥飯", "蔥爆牛肉"],
+        address: "台南市安平區安平路300號",
+        hours: "10:30–02:00",
+        review: "台南溫體牛代表名店！現切粉嫩牛肉沖入滾燙牛骨清湯，入口鮮甜軟嫩，早中晚宵夜都適合。",
+        dietary: { vegetarian: false, noBeef: false, noPork: true },
+        emoji: "🥩"
+      },
+      {
+        id: "tnn-2",
+        name: "阿堂鹹粥",
+        city: "台南市",
+        district: "中西區",
+        avgCost: 260,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["綜合鹹粥", "土魠魚粥", "油條"],
+        address: "台南市中西區西門路一段728號（小西門圓環）",
+        hours: "05:00–12:30（週二公休）",
+        review: "料多到滿出來的台南飯湯式鹹粥，煎得酥香的土魠魚塊與虱目魚肚讓人一大早就幸福感爆棚。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🐟"
+      },
+      {
+        id: "tnn-3",
+        name: "莉莉水果店",
+        city: "台南市",
+        district: "中西區",
+        avgCost: 130,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶", "晚餐"],
+        scenes: ["情侶約會", "朋友聚餐", "家庭聚會"],
+        dishes: ["季節芒果冰", "番茄切盤（附薑汁醬油膏）", "木瓜牛奶"],
+        address: "台南市中西區府前路一段199號（孔廟對面）",
+        hours: "11:00–22:00（週一公休）",
+        review: "台南老字號水果冰店，必點南部特色「薑汁醬油膏番茄切盤」，鹹甜交織超消暑！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥭"
+      },
+      {
+        id: "tnn-4",
+        name: "阿霞飯店（錦霞樓）",
+        city: "台南市",
+        district: "中西區",
+        avgCost: 950,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["家庭聚會", "情侶約會", "朋友聚餐"],
+        dishes: ["紅蟳米糕", "炭烤烏魚子", "甜湯"],
+        address: "台南市中西區忠義路二段84巷7號",
+        hours: "11:00–14:00, 17:00–21:00",
+        review: "傳承數十年的經典台菜代表，招牌紅蟳米糕蟹黃飽滿、米糕軟糯香濃，是宴客聚餐頂級首選。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🦀"
+      },
+
+      // --- 高雄市 ---
+      {
+        id: "khh-1",
+        name: "興隆居",
+        city: "高雄市",
+        district: "前金區",
+        avgCost: 85,
+        cuisine: "台式",
+        mealTimes: ["早餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["爆汁湯包", "燒餅加蔥蛋", "米漿"],
+        address: "高雄市前金區六合二路186號（捷運市議會站）",
+        hours: "04:00–11:00（週一公休）",
+        review: "高雄人氣第一的排隊早餐，咬開湯包立刻湧出鮮甜高麗菜肉汁，配上一份燒餅油條超經典。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥟"
+      },
+      {
+        id: "khh-2",
+        name: "丹丹漢堡（七賢店）",
+        city: "高雄市",
+        district: "前金區",
+        avgCost: 130,
+        cuisine: "美式",
+        mealTimes: ["早餐", "午餐", "下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["鮮脆雞腿堡＋赤肉麵線羹", "地瓜薯條", "無骨雞塊"],
+        address: "高雄市前金區七賢二路224號",
+        hours: "07:00–21:00",
+        review: "南霸天「中西合璧速食之王」！漢堡配麵線羹或廣東粥的高CP值套餐，北部人南下必朝聖。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍔"
+      },
+      {
+        id: "khh-3",
+        name: "老江紅茶牛奶（南台總店）",
+        city: "高雄市",
+        district: "新興區",
+        avgCost: 90,
+        cuisine: "甜點飲料",
+        mealTimes: ["早餐", "下午茶", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["招牌紅茶牛奶", "火腿蛋吐司", "綠豆酥"],
+        address: "高雄市新興區南台路51號（捷運美麗島站）",
+        hours: "24小時營業",
+        review: "獨特焦炭香氣的古早味紅茶加上濃醇高大鮮奶，搭配現烤焦香奶油火腿蛋吐司，宵夜超療癒。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥛"
+      },
+      {
+        id: "khh-4",
+        name: "碳佐麻里精品燒肉（時代店）",
+        city: "高雄市",
+        district: "前鎮區",
+        avgCost: 980,
+        cuisine: "日式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["情侶約會", "家庭聚會", "朋友聚餐"],
+        dishes: ["冷藏安格斯黑牛", "石鍋蒜蝦飯", "抹茶紅豆冰"],
+        address: "高雄市前鎮區時代南一路85號（近夢時代）",
+        hours: "11:30–22:00",
+        review: "號稱「燒肉南霸天」，如美術館般的水上建築超浪漫，食材新鮮、服務周到，是約會聚餐首選。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🥩"
+      },
+
+      // --- 屏東縣 ---
+      {
+        id: "pif-1",
+        name: "萬巒海鴻飯店",
+        city: "屏東縣",
+        district: "萬巒鄉",
+        avgCost: 350,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["家庭聚會", "朋友聚餐"],
+        dishes: ["萬巒豬腳", "炒粄條", "薑絲大腸"],
+        address: "屏東縣萬巒鄉民和路16號",
+        hours: "10:00–20:00",
+        review: "皮Q肉嫩、滷得透亮不油膩的經典萬巒豬腳，沾上滿滿蒜泥醬油膏，配白飯可以吃三碗！",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍖"
+      },
+      {
+        id: "pif-2",
+        name: "小杜包子",
+        city: "屏東縣",
+        district: "恆春鎮",
+        avgCost: 90,
+        cuisine: "台式",
+        mealTimes: ["早餐", "下午茶"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["起司包（會牽絲）", "大肉包", "辣獅子頭包"],
+        address: "屏東縣恆春鎮恆公路20號",
+        hours: "08:00–19:30",
+        review: "墾丁旅遊必買排隊美食，熱呼呼撕開會牽絲的起司包是小朋友與起司控的最愛。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥟"
+      },
+
+      // --- 宜蘭縣 ---
+      {
+        id: "ila-1",
+        name: "正好鮮肉小籠包（宜蘭總店）",
+        city: "宜蘭縣",
+        district: "宜蘭市",
+        avgCost: 110,
+        cuisine: "台式",
+        mealTimes: ["午餐", "下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["三星蔥鮮肉小籠包", "酸辣湯", "冰豆漿"],
+        address: "宜蘭縣宜蘭市泰山路25-1號",
+        hours: "10:00–15:00（週一公休）",
+        review: "皮薄到透出翠綠三星蔥與飽滿肉汁，咬下會爆湯，完全不輸名店的親民價格。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥟"
+      },
+      {
+        id: "ila-2",
+        name: "羅東夜市・阿灶伯當歸羊肉湯",
+        city: "宜蘭縣",
+        district: "羅東鎮",
+        avgCost: 160,
+        cuisine: "台式",
+        mealTimes: ["下午茶", "晚餐", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["當歸羊肉湯", "臭豆腐", "沙茶羊肉炒麵"],
+        address: "宜蘭縣羅東鎮民權路265號（羅東夜市第1094攤）",
+        hours: "16:00–00:30",
+        review: "羅東夜市永恆排隊王！溫補清甜的當歸湯頭配鮮嫩羊肉片，加上外酥內嫩臭豆腐，秋冬暖胃神器。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍲"
+      },
+
+      // --- 花蓮縣 ---
+      {
+        id: "hun-1",
+        name: "公正包子店",
+        city: "花蓮縣",
+        district: "花蓮市",
+        avgCost: 85,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐", "晚餐", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["招牌小籠包", "蒸餃", "酸辣湯"],
+        address: "花蓮縣花蓮市仁愛街46號",
+        hours: "06:00–21:00",
+        review: "厚皮鬆軟帶甜味的超人氣銅板小籠包，搭配特調蒜泥醬油，是來花蓮必吃的經典味道。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥟"
+      },
+      {
+        id: "hun-2",
+        name: "東大門夜市・第一家烤肉串",
+        city: "花蓮縣",
+        district: "花蓮市",
+        avgCost: 220,
+        cuisine: "台式",
+        mealTimes: ["晚餐", "宵夜"],
+        scenes: ["朋友聚餐", "情侶約會"],
+        dishes: ["牛肉串", "青蔥豬肉捲", "烤甜不辣與米血"],
+        address: "花蓮縣花蓮市重慶路572號（東大門夜市自強夜市區）",
+        hours: "17:00–23:30",
+        review: "獨門中藥炭烤醬汁刷滿串燒，香氣逼人、鹹甜適中，是逛東大門夜市絕對不能錯過的宵夜。",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍢"
+      },
+
+      // --- 台東縣 ---
+      {
+        id: "ttt-1",
+        name: "榕樹下米苔目",
+        city: "台東縣",
+        district: "台東市",
+        avgCost: 95,
+        cuisine: "台式",
+        mealTimes: ["午餐", "晚餐"],
+        scenes: ["一個人吃", "家庭聚會", "朋友聚餐"],
+        dishes: ["柴魚肉燥米苔目（乾/湯）", "鬼頭刀魚丸", "松金滷蛋"],
+        address: "台東縣台東市中華路一段362號",
+        hours: "09:30–14:30, 16:30–19:30",
+        review: "滿到像跳舞一樣的柴魚片鋪滿Q彈米苔目，搭配香濃肉燥與清爽湯頭，吃得出台東的陽光滋味。",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🍜"
+      },
+      {
+        id: "ttt-2",
+        name: "藍蜻蜓速食專賣店",
+        city: "台東縣",
+        district: "台東市",
+        avgCost: 150,
+        cuisine: "美式",
+        mealTimes: ["午餐", "下午茶", "晚餐"],
+        scenes: ["一個人吃", "朋友聚餐"],
+        dishes: ["炸雞全餐（雞腿+雞翅+雞塊）", "胡椒風味薯條", "漢堡"],
+        address: "台東縣台東市大同路214號",
+        hours: "10:30–23:00（週一公休）",
+        review: "號稱「台東版肯德基」，薄皮炸雞外脆內嫩帶淡淡胡椒香，連本地人都從小吃到大。",
+        dietary: { vegetarian: false, noBeef: true, noPork: true },
+        emoji: "🍗"
+      },
+
+      // --- 澎湖縣 ---
+      {
+        id: "pen-1",
+        name: "玉冠嫩仙草",
+        city: "澎湖縣",
+        district: "馬公市",
+        avgCost: 75,
+        cuisine: "甜點飲料",
+        mealTimes: ["下午茶", "宵夜"],
+        scenes: ["一個人吃", "朋友聚餐", "情侶約會"],
+        dishes: ["翡翠嫩仙草綜合冰", "嫩仙草凍", "珍珠芋圓"],
+        address: "澎湖縣馬公市民福路32號",
+        hours: "10:00–22:00",
+        review: "整塊仙草冰磚刨成綿密絲狀冰，加上Q彈芋圓、西米露與紅豆，在澎湖大太陽下吃一口透心涼！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🍧"
+      },
+      {
+        id: "pen-2",
+        name: "北新橋牛雜湯",
+        city: "澎湖縣",
+        district: "馬公市",
+        avgCost: 140,
+        cuisine: "台式",
+        mealTimes: ["早餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["招牌牛雜湯", "韭菜包", "餡餅"],
+        address: "澎湖縣馬公市文康街34號（早餐街內）",
+        hours: "05:40–11:30",
+        review: "湯頭溫潤清甜完全沒有腥味，牛雜燉得軟嫩入味，配上一顆現煎酥脆韭菜包超滿足。",
+        dietary: { vegetarian: false, noBeef: false, noPork: true },
+        emoji: "🍲"
+      },
+
+      // --- 金門縣 ---
+      {
+        id: "knh-1",
+        name: "永春廣東粥",
+        city: "金門縣",
+        district: "金城鎮",
+        avgCost: 110,
+        cuisine: "台式",
+        mealTimes: ["早餐", "午餐"],
+        scenes: ["一個人吃", "家庭聚會"],
+        dishes: ["招牌金門廣東粥", "酥脆油條", "肉丸豬肝瘦肉蛋粥"],
+        address: "金門縣金城鎮莒光路162之2號",
+        hours: "06:00–13:30",
+        review: "熬煮到「吃不到米粒」的綿密粥糜，加入手捏豬肉丸、粉嫩豬肝與蛋花，沾著油條吃超道地！",
+        dietary: { vegetarian: false, noBeef: true, noPork: false },
+        emoji: "🥣"
+      },
+
+      // --- 連江縣（馬祖） ---
+      {
+        id: "mfk-1",
+        name: "超群繼光餅",
+        city: "連江縣",
+        district: "南竿鄉",
+        avgCost: 90,
+        cuisine: "台式",
+        mealTimes: ["早餐", "下午茶"],
+        scenes: ["一個人吃", "朋友聚餐", "家庭聚會"],
+        dishes: ["馬祖漢堡（繼光餅夾蔥蛋豬排）", "紅糟鰻魚", "老酒麵線"],
+        address: "連江縣南竿鄉馬祖村93號",
+        hours: "07:00–19:00",
+        review: "把酥炸的傳統繼光餅對切，夾入厚實蔥蛋與醃漬豬排，這就是馬祖最知名的特色漢堡！",
+        dietary: { vegetarian: true, noBeef: true, noPork: true },
+        emoji: "🥯"
+      }
+    ];
+
+    // =========================================================================
+    // 3. 應用程式狀態 (State)
+    // =========================================================================
+    const state = {
+      city: "不限地區（全台）",
+      budgetRangeId: "all",
+      maxCustomBudget: null,
+      mealTimes: [],       // 多選陣列
+      cuisine: "不限",
+      scene: "不限",
+      dietary: [],         // ['vegetarian', 'noBeef', 'noPork']
+      favorites: [],       // 儲存 id 陣列（localStorage）
+      isFallback: false,
+      currentFiltered: []
+    };
+
+    const STORAGE_KEY = "tw_budget_food_favorites_v1";
+
+    // 從 localStorage 載入收藏
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.favorites = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("無法讀取 localStorage", e);
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.favorites));
+      } catch (e) {
+        console.warn("無法寫入 localStorage", e);
+      }
+    }
+
+    // =========================================================================
+    // 4. DOM 元素參考
+    // =========================================================================
+    const citySelect = document.getElementById("citySelect");
+    const maxBudgetInput = document.getElementById("maxBudgetInput");
+    const clearBudgetInputBtn = document.getElementById("clearBudgetInputBtn");
+    const budgetRangeGroup = document.getElementById("budgetRangeGroup");
+    const mealTimeGroup = document.getElementById("mealTimeGroup");
+    const cuisineGroup = document.getElementById("cuisineGroup");
+    const sceneGroup = document.getElementById("sceneGroup");
+    const dietaryGroup = document.getElementById("dietaryGroup");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+    const resultSummaryText = document.getElementById("resultSummaryText");
+    const fallbackNoticeBadge = document.getElementById("fallbackNoticeBadge");
+    const foodGrid = document.getElementById("foodGrid");
+
+    const favoriteCountBadge = document.getElementById("favoriteCountBadge");
+    const drawerFavCount = document.getElementById("drawerFavCount");
+    const favoritesDrawer = document.getElementById("favoritesDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const favoritesList = document.getElementById("favoritesList");
+
+    const randomModal = document.getElementById("randomModal");
+    const randomModalTitle = document.getElementById("randomModalTitle");
+    const randomModalBody = document.getElementById("randomModalBody");
+    const randomModalFooter = document.getElementById("randomModalFooter");
+
+    const toast = document.getElementById("toast");
+    const toastIcon = document.getElementById("toastIcon");
+    const toastMessage = document.getElementById("toastMessage");
+
+    // =========================================================================
+    // 5. 初始化篩選控制項
+    // =========================================================================
+    function initControls() {
+      // 縣市下拉選單
+      citySelect.innerHTML = TAIWAN_CITIES.map(
+        city => `<option value="${city}">${city}</option>`
+      ).join("");
+
+      // 快捷預算區間
+      renderBudgetButtons();
+      renderMealTimeButtons();
+      renderCuisineButtons();
+      renderSceneButtons();
+      renderDietaryButtons();
+
+      // 綁定事件
+      citySelect.addEventListener("change", (e) => {
+        state.city = e.target.value;
+        applyFilters();
+      });
+
+      maxBudgetInput.addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val) && val > 0) {
+          state.maxCustomBudget = val;
+          state.budgetRangeId = "all"; // 自訂金額優先
+          clearBudgetInputBtn.classList.remove("hidden");
+        } else {
+          state.maxCustomBudget = null;
+          clearBudgetInputBtn.classList.add("hidden");
+        }
+        renderBudgetButtons();
+        applyFilters();
+      });
+
+      clearBudgetInputBtn.addEventListener("click", () => {
+        state.maxCustomBudget = null;
+        maxBudgetInput.value = "";
+        clearBudgetInputBtn.classList.add("hidden");
+        applyFilters();
+      });
+
+      resetFiltersBtn.addEventListener("click", resetAllFilters);
+
+      // 複製篩選結果
+      document.getElementById("copyFilteredBtn").addEventListener("click", () => {
+        copyFoodList(state.currentFiltered, "台灣預算美食推薦攻略清單");
+      });
+
+      // 隨機抽選按鈕（三個入口）
+      document.getElementById("openRandomHeaderBtn").addEventListener("click", openRandomPicker);
+      document.getElementById("heroRandomBtn").addEventListener("click", openRandomPicker);
+      document.getElementById("toolbarRandomBtn").addEventListener("click", openRandomPicker);
+      document.getElementById("closeRandomModalBtn").addEventListener("click", closeRandomModal);
+      randomModal.addEventListener("click", (e) => {
+        if (e.target === randomModal) closeRandomModal();
+      });
+
+      // 口袋名單側邊欄
+      document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+
+      document.getElementById("copyFavoritesBtn").addEventListener("click", () => {
+        const favItems = FOOD_DATABASE.filter(item => state.favorites.includes(item.id));
+        if (favItems.length === 0) {
+          showToast("口袋名單目前是空的喔！", "⚠️");
+          return;
+        }
+        copyFoodList(favItems, "我的台灣美食口袋名單");
+      });
+
+      document.getElementById("clearFavoritesBtn").addEventListener("click", () => {
+        if (state.favorites.length === 0) return;
+        state.favorites = [];
+        saveFavorites();
+        updateFavoritesUI();
+        renderFoodCards(state.currentFiltered);
+        showToast("已清空所有口袋名單", "🗑️");
+      });
+    }
+
+    function pillClass(isActive) {
+      return isActive
+        ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white border-2 border-brand shadow-sm transition active:scale-95"
+        : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-espresso border-2 border-cream-300 hover:border-brand/60 hover:bg-brand-soft transition active:scale-95";
+    }
+
+    function renderBudgetButtons() {
+      budgetRangeGroup.innerHTML = BUDGET_RANGES.map(range => {
+        const active = state.budgetRangeId === range.id && state.maxCustomBudget === null;
+        return `<button type="button" data-range="${range.id}" class="${pillClass(active)}">${range.label}</button>`;
+      }).join("");
+
+      budgetRangeGroup.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.budgetRangeId = btn.dataset.range;
+          state.maxCustomBudget = null;
+          maxBudgetInput.value = "";
+          clearBudgetInputBtn.classList.add("hidden");
+          renderBudgetButtons();
+          applyFilters();
+        });
+      });
+    }
+
+    function renderMealTimeButtons() {
+      const anySelected = state.mealTimes.length === 0;
+      let html = `<button type="button" data-time="all" class="${pillClass(anySelected)}">不限</button>`;
+      html += MEAL_TIMES.map(t => {
+        const active = state.mealTimes.includes(t);
+        return `<button type="button" data-time="${t}" class="${pillClass(active)}">${t}</button>`;
+      }).join("");
+      mealTimeGroup.innerHTML = html;
+
+      mealTimeGroup.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.time;
+          if (val === "all") {
+            state.mealTimes = [];
+          } else {
+            if (state.mealTimes.includes(val)) {
+              state.mealTimes = state.mealTimes.filter(item => item !== val);
+            } else {
+              state.mealTimes.push(val);
+            }
+          }
+          renderMealTimeButtons();
+          applyFilters();
+        });
+      });
+    }
+
+    function renderCuisineButtons() {
+      cuisineGroup.innerHTML = CUISINES.map(c => {
+        return `<button type="button" data-cuisine="${c}" class="${pillClass(state.cuisine === c)}">${c}</button>`;
+      }).join("");
+
+      cuisineGroup.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cuisine = btn.dataset.cuisine;
+          renderCuisineButtons();
+          applyFilters();
+        });
+      });
+    }
+
+    function renderSceneButtons() {
+      sceneGroup.innerHTML = SCENES.map(s => {
+        return `<button type="button" data-scene="${s}" class="${pillClass(state.scene === s)}">${s}</button>`;
+      }).join("");
+
+      sceneGroup.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scene = btn.dataset.scene;
+          renderSceneButtons();
+          applyFilters();
+        });
+      });
+    }
+
+    function renderDietaryButtons() {
+      dietaryGroup.innerHTML = DIETARY_OPTIONS.map(opt => {
+        const active = state.dietary.includes(opt.key);
+        return `<button type="button" data-diet="${opt.key}" class="${pillClass(active)}">
+          <span class="mr-1">${opt.icon}</span>${opt.label}
+        </button>`;
+      }).join("");
+
+      dietaryGroup.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.diet;
+          if (state.dietary.includes(key)) {
+            state.dietary = state.dietary.filter(k => k !== key);
+          } else {
+            state.dietary.push(key);
+          }
+          renderDietaryButtons();
+          applyFilters();
+        });
+      });
+    }
+
+    function resetAllFilters() {
+      state.city = "不限地區（全台）";
+      state.budgetRangeId = "all";
+      state.maxCustomBudget = null;
+      state.mealTimes = [];
+      state.cuisine = "不限";
+      state.scene = "不限";
+      state.dietary = [];
+
+      citySelect.value = state.city;
+      maxBudgetInput.value = "";
+      clearBudgetInputBtn.classList.add("hidden");
+
+      renderBudgetButtons();
+      renderMealTimeButtons();
+      renderCuisineButtons();
+      renderSceneButtons();
+      renderDietaryButtons();
+      applyFilters();
+      showToast("已重設所有篩選條件！", "🔄");
+    }
+
+    // =========================================================================
+    // 6. 篩選核心邏輯（含鄰近條件推薦機制）
+    // =========================================================================
+    function matchBudget(item) {
+      if (state.maxCustomBudget !== null) {
+        return item.avgCost <= state.maxCustomBudget;
+      }
+      const range = BUDGET_RANGES.find(r => r.id === state.budgetRangeId);
+      if (!range || range.id === "all") return true;
+      if (range.id === "under100") return item.avgCost <= 100;
+      if (range.id === "100to300") return item.avgCost >= 100 && item.avgCost <= 300;
+      if (range.id === "300to600") return item.avgCost >= 300 && item.avgCost <= 600;
+      if (range.id === "over600") return item.avgCost >= 600;
+      return true;
+    }
+
+    function applyFilters() {
+      const exactMatches = FOOD_DATABASE.filter(item => {
+        if (state.city !== "不限地區（全台）" && item.city !== state.city) return false;
+        if (!matchBudget(item)) return false;
+        if (state.mealTimes.length > 0) {
+          const hasAnyMeal = state.mealTimes.some(m => item.mealTimes.includes(m));
+          if (!hasAnyMeal) return false;
+        }
+        if (state.cuisine !== "不限" && item.cuisine !== state.cuisine) return false;
+        if (state.scene !== "不限" && !item.scenes.includes(state.scene)) return false;
+        for (const key of state.dietary) {
+          if (!item.dietary[key]) return false;
+        }
+        return true;
+      });
+
+      if (exactMatches.length > 0) {
+        state.isFallback = false;
+        state.currentFiltered = exactMatches;
+        fallbackNoticeBadge.classList.add("hidden");
+        resultSummaryText.innerHTML = `共找到 <span class="text-brand text-xl">${exactMatches.length}</span> 間符合條件的美食`;
+      } else {
+        // 找不到完全符合項目時：依照權重顯示「鄰近條件推薦」（同縣市優先，或預算接近）
+        state.isFallback = true;
+        fallbackNoticeBadge.classList.remove("hidden");
+
+        const scored = FOOD_DATABASE.map(item => {
+          let score = 0;
+          if (state.city !== "不限地區（全台）" && item.city === state.city) score += 50;
+          if (matchBudget(item)) score += 30;
+          if (state.cuisine !== "不限" && item.cuisine === state.cuisine) score += 20;
+          if (state.scene !== "不限" && item.scenes.includes(state.scene)) score += 10;
+          if (state.mealTimes.some(m => item.mealTimes.includes(m))) score += 10;
+          return { item, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6)
+        .map(s => s.item);
+
+        state.currentFiltered = scored;
+        resultSummaryText.innerHTML = `共找到 <span class="text-brand text-xl">0</span> 間完全符合的美食（以下為 <span class="text-amber-700">${scored.length}</span> 間鄰近推薦）`;
+      }
+
+      renderFoodCards(state.currentFiltered);
+    }
+
+    // =========================================================================
+    // 7. 渲染美食卡片
+    // =========================================================================
+    function renderFoodCards(list) {
+      foodGrid.innerHTML = list.map(item => {
+        const isFav = state.favorites.includes(item.id);
+        const dietaryTags = [];
+        if (item.dietary.vegetarian) dietaryTags.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">🥬 素食友善</span>`);
+        if (item.dietary.noBeef) dietaryTags.push(`<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">不吃牛可選</span>`);
+        if (item.dietary.noPork) dietaryTags.push(`<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">無豬肉選項</span>`);
+
+        return `
+          <article class="food-card flex flex-col bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden shadow-sm">
+            <!-- 頂部色塊與價格 -->
+            <div class="px-5 pt-5 pb-3.5 bg-gradient-to-br from-cream-100 to-brand-soft/60 border-b border-cream-200 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-espresso text-cream-50 text-[11px] font-bold">
+                    📍 ${item.city}・${item.district}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-brand-dark border border-brand/30 text-[11px] font-bold">
+                    ${item.cuisine}
+                  </span>
+                </div>
+                <h4 class="text-lg font-black text-espresso-dark leading-snug">
+                  <span class="mr-1">${item.emoji}</span>${item.name}
+                </h4>
+              </div>
+
+              <!-- 收藏愛心按鈕 -->
+              <button type="button" onclick="toggleFavorite('${item.id}')"
+                aria-label="${isFav ? '移除收藏' : '加入口袋名單'}"
+                class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center border transition active:scale-90 ${
+                  isFav
+                    ? 'bg-red-50 border-red-200 text-red-500 shadow-sm'
+                    : 'bg-white border-cream-300 text-cream-300 hover:text-red-400 hover:border-red-200'
+                }">
+                <span class="text-xl leading-none">${isFav ? '❤️' : '🤍'}</span>
+              </button>
+            </div>
+
+            <!-- 內容主體 -->
+            <div class="p-5 flex-1 flex flex-col gap-3.5 text-sm">
+              <!-- 預估人均花費 -->
+              <div class="flex items-center justify-between bg-cream-100 rounded-xl px-3.5 py-2 border border-cream-200">
+                <span class="text-xs font-bold text-espresso-light">預估人均花費</span>
+                <span class="text-base font-black text-brand">NT$ ${item.avgCost}</span>
+              </div>
+
+              <!-- 特色短評 -->
+              <p class="text-espresso leading-relaxed text-[13.5px]">
+                ${item.review}
+              </p>
+
+              <!-- 推薦菜色 -->
+              <div>
+                <p class="text-xs font-bold text-espresso-light mb-1.5">🔥 必點推薦菜色：</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.dishes.map(d => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">${d}</span>`).join("")}
+                </div>
+              </div>
+
+              <!-- 地址與營業時間 -->
+              <div class="space-y-1.5 text-xs text-espresso-light bg-white rounded-xl p-3 border border-cream-200 mt-auto">
+                <p class="flex items-start gap-1.5">
+                  <span class="shrink-0">🗺️</span>
+                  <span>${item.address}</span>
+                </p>
+                <p class="flex items-start gap-1.5">
+                  <span class="shrink-0">🕒</span>
+                  <span>${item.hours}</span>
+                </p>
+                <p class="flex items-start gap-1.5">
+                  <span class="shrink-0">✨</span>
+                  <span>適合：${item.mealTimes.join("／")} ・ ${item.scenes.join("／")}</span>
+                </p>
+              </div>
+
+              <!-- 飲食友善標籤 -->
+              ${dietaryTags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${dietaryTags.join("")}</div>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 8. 收藏 / 口袋名單功能
+    // =========================================================================
+    window.toggleFavorite = function(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx === -1) {
+        state.favorites.push(id);
+        showToast("已加入口袋名單！", "❤️");
+      } else {
+        state.favorites.splice(idx, 1);
+        showToast("已從口袋名單移除", "💔");
+      }
+      saveFavorites();
+      updateFavoritesUI();
+      renderFoodCards(state.currentFiltered);
+    };
+
+    function updateFavoritesUI() {
+      const count = state.favorites.length;
+      favoriteCountBadge.textContent = count;
+      drawerFavCount.textContent = count;
+
+      const favItems = FOOD_DATABASE.filter(item => state.favorites.includes(item.id));
+      if (favItems.length === 0) {
+        favoritesList.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 text-espresso-light">
+            <div class="text-5xl mb-3 opacity-60">🍽️</div>
+            <p class="font-bold text-espresso">口袋名單還是空的</p>
+            <p class="text-xs mt-1 leading-relaxed">看到喜歡的美食，點擊右上角的愛心按鈕<br />就能先存進你的專屬攻略喔！</p>
+          </div>
+        `;
+        return;
+      }
+
+      favoritesList.innerHTML = favItems.map(item => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-3.5 shadow-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-espresso-light mb-1">
+              <span>📍 ${item.city}</span>
+              <span>•</span>
+              <span class="text-brand font-black">NT$ ${item.avgCost}</span>
+            </div>
+            <h4 class="font-black text-espresso-dark text-sm truncate">${item.emoji} ${item.name}</h4>
+            <p class="text-xs text-espresso-light mt-1 line-clamp-2">必點：${item.dishes.join("、")}</p>
+          </div>
+          <button type="button" onclick="toggleFavorite('${item.id}')"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg bg-cream-100 hover:bg-red-50 text-espresso-light hover:text-red-600 text-xs font-bold transition">
+            移除
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function openDrawer() {
+      drawerBackdrop.classList.remove("hidden");
+      favoritesDrawer.classList.remove("translate-x-full");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.add("hidden");
+      favoritesDrawer.classList.add("translate-x-full");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // =========================================================================
+    // 9. 幫我決定／隨機抽一家（轉盤閃動動畫）
+    // =========================================================================
+    let spinTimer = null;
+
+    function openRandomPicker() {
+      const pool = state.currentFiltered.length > 0 ? state.currentFiltered : FOOD_DATABASE;
+      randomModal.classList.remove("hidden");
+      randomModal.classList.add("flex");
+      document.body.classList.add("overflow-hidden");
+
+      randomModalTitle.innerHTML = `<span>🎲</span> 命定美食抽選中...`;
+      randomModalFooter.innerHTML = `<span class="text-xs font-bold text-espresso-light mx-auto">正在從 ${pool.length} 間候選美食中隨機挑選...</span>`;
+
+      let ticks = 0;
+      const maxTicks = 14;
+      if (spinTimer) clearInterval(spinTimer);
+
+      const renderSpinFrame = (item) => {
+        randomModalBody.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="text-6xl animate-bounce">${item.emoji}</div>
+            <div class="inline-block px-3 py-1 rounded-full bg-cream-200 text-espresso text-xs font-bold">
+              ${item.city}・${item.cuisine}・NT$ ${item.avgCost}
+            </div>
+            <p class="text-2xl font-black text-espresso-dark px-2">${item.name}</p>
+          </div>
+        `;
+      };
+
+      spinTimer = setInterval(() => {
+        const tempItem = pool[Math.floor(Math.random() * pool.length)];
+        renderSpinFrame(tempItem);
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(spinTimer);
+          const winner = pool[Math.floor(Math.random() * pool.length)];
+          showRandomWinner(winner);
+        }
+      }, 95);
+    }
+
+    function showRandomWinner(item) {
+      const isFav = state.favorites.includes(item.id);
+      randomModalTitle.innerHTML = `<span>🎉</span> 就是它了！今日命定美食`;
+
+      randomModalBody.innerHTML = `
+        <div class="space-y-4 animate-pop-in">
+          <div class="text-center">
+            <div class="text-5xl mb-2">${item.emoji}</div>
+            <div class="flex items-center justify-center gap-1.5 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-espresso text-cream-50 text-xs font-bold">📍 ${item.city}・${item.district}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-dark text-xs font-bold">NT$ ${item.avgCost}／人</span>
+            </div>
+            <h4 class="text-2xl font-black text-espresso-dark">${item.name}</h4>
+          </div>
+
+          <p class="text-sm text-espresso leading-relaxed bg-cream-100 rounded-2xl p-3.5 border border-cream-200">
+            ${item.review}
+          </p>
+
+          <div class="space-y-2 text-xs text-espresso-light">
+            <p><strong class="text-espresso">🔥 必點推薦：</strong>${item.dishes.join("、")}</p>
+            <p><strong class="text-espresso">🗺️ 地址交通：</strong>${item.address}</p>
+            <p><strong class="text-espresso">🕒 營業時間：</strong>${item.hours}</p>
+          </div>
+        </div>
+      `;
+
+      randomModalFooter.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 w-full">
+          <button type="button" onclick="openRandomPicker()"
+            class="flex-1 px-3 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-espresso-dark font-bold text-sm transition active:scale-95">
+            🔄 再抽一次
+          </button>
+          <button type="button" id="modalFavBtn"
+            class="flex-1 px-3 py-2.5 rounded-xl border-2 font-bold text-sm transition active:scale-95 ${
+              isFav ? 'bg-red-50 border-red-200 text-red-600' : 'bg-white border-cream-300 text-espresso hover:border-red-200'
+            }">
+            ${isFav ? '❤️ 已收藏' : '🤍 加入收藏'}
+          </button>
+          <button type="button" id="modalCopyBtn"
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition active:scale-95">
+            📋 複製這家資訊
+          </button>
+        </div>
+      `;
+
+      document.getElementById("modalFavBtn").addEventListener("click", () => {
+        toggleFavorite(item.id);
+        showRandomWinner(item);
+      });
+
+      document.getElementById("modalCopyBtn").addEventListener("click", () => {
+        copyFoodList([item], "今日命定美食推薦");
+      });
+    }
+
+    function closeRandomModal() {
+      if (spinTimer) clearInterval(spinTimer);
+      randomModal.classList.add("hidden");
+      randomModal.classList.remove("flex");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // =========================================================================
+    // 10. 一鍵複製推薦清單 & Toast 提示
+    // =========================================================================
+    function copyFoodList(items, title) {
+      if (!items || items.length === 0) {
+        showToast("目前沒有可複製的美食資料", "⚠️");
+        return;
+      }
+
+      const lines = [
+        `🍜【${title}】`,
+        `共整理 ${items.length} 間台灣精選美食`,
+        `━━━━━━━━━━━━━━━━━━`
+      ];
+
+      items.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.name}（${item.city}${item.district}｜${item.cuisine}）`);
+        lines.push(`   💰 預估人均：NT$ ${item.avgCost}`);
+        lines.push(`   🔥 必點菜色：${item.dishes.join("、")}`);
+        lines.push(`   🗺️ 地址：${item.address}`);
+        lines.push(`   🕒 時間：${item.hours}`);
+        lines.push(``);
+      });
+
+      lines.push(`※ 資料整理自「台灣預算美食推薦攻略」，實際營業與價格請以現場公告為準。`);
+
+      const textToCopy = lines.join("\n");
+
+      // 使用 execCommand 確保在各種環境與 iFrame 內都能成功複製
+      const textarea = document.createElement("textarea");
+      textarea.value = textToCopy;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(`已成功複製 ${items.length} 間美食攻略！`, "✅");
+      } catch (err) {
+        showToast("複製失敗，請手動選取複製", "⚠️");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = "✅") {
+      toastIcon.textContent = icon;
+      toastMessage.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex", "toast-show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex", "toast-show");
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 11. 啟動應用程式
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFavorites();
+      initControls();
+      updateFavoritesUI();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
